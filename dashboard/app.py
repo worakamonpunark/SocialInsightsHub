@@ -32,7 +32,7 @@ GITHUB = "https://github.com/worakamonpunark/SocialInsightsHub"
 
 
 def _load_env(path: Path) -> None:
-    """Read KEY=value lines from the project's .env file (kept out of git) into the environment."""
+    """Read KEY=value lines from the project's inf.env file (kept out of git) into the environment."""
     if not path.exists():
         return
     for line in path.read_text(encoding="utf-8").splitlines():
@@ -42,8 +42,8 @@ def _load_env(path: Path) -> None:
             os.environ.setdefault(key.strip(), value.strip().strip('"').strip("'"))
 
 
-_load_env(Path(__file__).resolve().parents[1] / ".env")
-# Google Analytics 4 measurement ID, from .env (see .env.example). Not set = no tracking code on the pages.
+_load_env(Path(__file__).resolve().parents[1] / "inf.env")
+# Google Analytics 4 measurement ID, from inf.env (see .env.example). Not set = no tracking code on the pages.
 GA_ID = os.getenv("GA_ID", "")
 
 

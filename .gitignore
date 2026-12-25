@@ -1,4 +1,4 @@
-# Secrets and local settings (copy .env.example to .env)
+# Secrets and local settings (copy .env.example to inf.env)
 .env
 *.env
 
