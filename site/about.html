@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>About the Hub · Social Insights Hub</title>
+  <meta name="description" content="Small, self-contained data projects on how Thai society is changing, built on public government data. Each project answers one question; pick one to open it.">
+  <link rel="icon" href="data:,">
+  <link rel="alternate" hreflang="en" href="about"><link rel="alternate" hreflang="th" href="th/about">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sarabun:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&family=Noto+Serif+Thai:wght@600&display=swap">
+  <link rel="stylesheet" href="assets/site.css">
+  
+  
+<script>window.TL_STATIC={};</script>
+<script src="assets/static_shim.js"></script>
+</head>
+<body data-api="/api/">
+  <header class="mast"><div class="wrap">
+    <a class="logo" href="./">Social <b>Insights</b> Hub</a>
+    <nav class="menu">
+      <a class="opt" href="./#stories">Stories</a>
+      <a class="opt" href="thailand">Thailand</a>
+      <a class="opt" href="nyc">New York City</a>
+      <a class="opt" href="digital-life">Digital Life</a>
+            <span class="drop"><button type="button" aria-expanded="false" aria-controls="about-menu">About<svg viewBox="0 0 12 8" width="11" height="8" aria-hidden="true"><path d="M1 1.5 6 6.5 11 1.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+        <span class="panel" id="about-menu"><a href="about">About the Hub</a><a href="veronicapunark">About me</a></span></span>
+      <span class="lang"><a href="about" class="on" lang="en">EN</a><a href="th/about" class="" lang="th">TH</a></span>
+    </nav>
+  </div></header>
+  
+<div class="hero"><div class="cover"><img src="assets/covers/about-hub.svg" alt="Illustration: people building a chart out of blocks carried from a public data building"></div></div>
+<main class="page">
+  <h1>About the Hub</h1>
+  <p>Social Insights Hub turns public data into short, readable stories about how society is changing, starting with Thailand, New York City and life online. Each story answers one question with interactive charts, and says plainly what the data cannot tell us.</p>
+  <h2>How it is built</h2>
+  <ol class="steps">
+    <li><svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true"><circle cx="24" cy="24" r="24" fill="#dcebe6"/><path d="M11 20 24 12l13 8z" fill="#0e7c86"/><path d="M14 22h4v10h-4zM22 22h4v10h-4zM30 22h4v10h-4zM11 33h26v4H11z" fill="#0c5a60"/></svg><b>Public data</b>It starts with open government portals, data.go.th and data.ny.gov, and with data pulled from APIs, such as YouTube’s.</li>
+    <li><svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true"><circle cx="24" cy="24" r="24" fill="#fbe7bd"/><path d="M12 13h24v8H12z" fill="#e4572e"/><path d="M14 23h20l-7 8v7l-6-3v-4z" fill="#c2410c"/></svg><b>Python</b>Python cleans the data and computes every number and chart title, so the text always matches the data.</li>
+    <li><svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true"><circle cx="24" cy="24" r="24" fill="#dcebe6"/><path d="M12 28h6v8h-6zM21 21h6v15h-6z" fill="#0e7c86"/><path d="M30 13h6v23h-6z" fill="#e4572e"/></svg><b>Story</b>Each story is saved as plain HTML and published with GitHub Pages. All code is on GitHub.</li>
+    <li><svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true"><circle cx="24" cy="24" r="24" fill="#fbe7bd"/><rect x="11" y="13" width="26" height="19" rx="2.5" fill="#123f46"/><path d="M15 25h4v4h-4zM21 21h4v8h-4z" fill="#f6c453"/><circle cx="31" cy="22" r="4" fill="#e4572e"/><path d="M21 32h6v4h4v2H17v-2h4z" fill="#123f46"/></svg><b>Dashboard</b>Some stories also have a dashboard: ageing and forest fires in Power BI, New York’s subway in Tableau.</li>
+  </ol>
+  <h2>Version history</h2>
+  <p>Version 1 (2025) was a set of Power BI dashboards on Google Sites. Version 2 (2026) rebuilt each project as a reproducible pipeline and rewrote the dashboards as stories, with Thai and English versions.
+     <a href="https://sites.google.com/socialinsightshub.com/socialinsights" target="_blank" rel="noopener">See version 1 ↗</a></p>
+  <h2>Contact</h2>
+  <a class="author" href="veronicapunark">
+    <img src="assets/covers/roni.svg" alt="" width="104" height="104">
+    <span><small>Built and written by</small><b>Veronica (Roni) Punark</b>
+      MS Applied Analytics, Columbia University<br><u>Meet the author →</u></span>
+  </a>
+  <p>Questions about a story or the data: <a style="overflow-wrap:anywhere" data-u="hello" data-d="socialinsightshub.com" href="#contact">hello [at] socialinsightshub.com</a></p>
+  <p>All code and data: <a href="https://github.com/worakamonpunark/SocialInsightsHub">GitHub</a></p>
+</main>
+
+  <footer class="site"><div class="wrap">
+    <span><b style="color:var(--ink)">Social Insights Hub</b> · Data stories by <a href="veronicapunark">Veronica (Roni) Punark</a> · MS Applied Analytics, Columbia University</span>
+    <span><a href="https://github.com/worakamonpunark/SocialInsightsHub">GitHub</a> · <a href="https://sites.google.com/socialinsightshub.com/socialinsights" target="_blank" rel="noopener">Version 1 ↗</a></span>
+  </div></footer>
+  <script>
+  /* About menu: opens on hover with a mouse, on tap or Enter otherwise; Esc or a click elsewhere closes it */
+  (() => {
+    const drop = document.querySelector(".drop"), button = drop.querySelector("button");
+    const set = open => { drop.classList.toggle("open", open); button.setAttribute("aria-expanded", open); };
+    drop.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") set(true); });
+    drop.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") set(false); });
+    button.addEventListener("click", e => set(e.pointerType === "mouse" || !drop.classList.contains("open")));
+    document.addEventListener("click", e => { if (!drop.contains(e.target)) set(false); });
+    drop.addEventListener("focusout", e => { if (e.relatedTarget && !drop.contains(e.relatedTarget)) set(false); });
+    document.addEventListener("keydown", e => { if (e.key === "Escape" && drop.classList.contains("open")) { set(false); button.focus(); } });
+  })();
+  </script>
+  <script>
+  /* Email links are written here, not in the HTML, so address-collecting bots don't find them */
+  document.querySelectorAll("a[data-u][data-d]").forEach(a => {
+    const e = a.dataset.u + "@" + a.dataset.d;
+    a.href = "mailto:" + e;
+    if (!a.dataset.keep) a.textContent = e;
+  });
+  </script>
+  
+</body>
+</html>

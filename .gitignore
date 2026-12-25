@@ -1,0 +1,39 @@
+# Secrets and local settings (copy .env.example to .env)
+.env
+*.env
+
+# Python
+__pycache__/
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# IDE
+.idea/
+.vscode/
+
+# OS / Office
+.DS_Store
+Thumbs.db
+desktop.ini
+~$*
+
+# Quarto output
+.quarto/
+_site/
+**/analysis/*.html
+**/analysis/*_files/
+
+# Old folders kept only until you delete them
+Elderly Care Project/Data Preparation Code/
+Forest Fire Analysis Project/Old Version/
+Forest Fire Analysis Project/*.csv
+Forest Fire Analysis Project/*.xlsx
+Forest Fire Analysis Project/*.txt
+Forest Fire Analysis Project/*.pbix
+Forest Fire Analysis Project/*.m
+Forest Fire Analysis Project/*.dax
+Student Wellbeing Project/*.csv
+
+# Not published yet (dataset source unconfirmed)
+Student Wellbeing Project/

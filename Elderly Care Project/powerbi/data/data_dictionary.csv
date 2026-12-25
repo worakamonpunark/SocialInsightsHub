@@ -1,0 +1,15 @@
+﻿Table,Column,Data_Type,Description_English,Description_Thai,Example_Values,Usage_Notes
+elderly_care_fact,record_id,Integer,Unique record identifier,รหัสประจำข้อมูล,"1, 2, 3",Primary Key
+elderly_care_fact,date,Date,Date (January 1st of each year),วันที่ (1 มกราคม ของแต่ละปี),2024-01-01,For time intelligence
+elderly_care_fact,year_ad,Integer,Year in Gregorian calendar,ปี ค.ศ.,2024,Join with date dimension
+elderly_care_fact,population_count,Integer,Number of elderly people,จำนวนผู้สูงอายุ (คน),1000000,Measure field
+living_arrangements_fact,data_level,Text,Data aggregation level,ระดับการรวมข้อมูล,"Summary, Detail",Use for filtering
+living_arrangements_fact,is_total_record,Integer,"Flag for total/summary records (1=Yes, 0=No)","ธงข้อมูลรวม (1=ใช่, 0=ไม่)","1, 0",Filter: =1 for totals
+living_arrangements_fact,is_detail_record,Integer,"Flag for detail records (1=Yes, 0=No)","ธงข้อมูลรายละเอียด (1=ใช่, 0=ไม่)","1, 0",Filter: =1 for details
+living_arrangements_fact,living_arrangement_english,Text,Living arrangement type,ประเภทการอยู่อาศัย,"All_Types, Living_Alone",All_Types = summary level
+living_arrangements_fact,area_type_english,Text,Area type classification,ประเภทพื้นที่,"All_Areas, Municipal_Area",All_Areas = summary level
+date_dimension,date,Date,Date key for relationships,คีย์วันที่สำหรับเชื่อมโยง,2024-01-01,Primary Key
+date_dimension,year_ad,Integer,Gregorian year,ปี ค.ศ.,2024,For filtering
+date_dimension,is_latest_year,Boolean,Flag for most recent year,ธงปีล่าสุด,"True, False",Highlight current data
+region_dimension,region_id,Integer,Region identifier,รหัสภูมิภาค,"1, 2, 3",Primary Key
+region_dimension,region_type,Text,Type of region,ประเภทภูมิภาค,"National, Capital, Regional",For grouping

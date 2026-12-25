@@ -1,0 +1,8 @@
+# Social Insights Hub: dashboard and all projects
+pandas>=2.0
+openpyxl>=3.1
+numpy
+plotly>=5.0
+statsmodels>=0.14
+flask>=3.0
+jupyter

@@ -1,0 +1,78 @@
+
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>นิวยอร์ก · Social Insights Hub</title>
+  <meta name="description" content="เรื่องเล่าเกี่ยวกับนิวยอร์ก จากข้อมูลเปิดของหน่วยงานในนิวยอร์ก">
+  <link rel="icon" href="data:,">
+  <link rel="alternate" hreflang="en" href="../nyc"><link rel="alternate" hreflang="th" href="nyc">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sarabun:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&family=Noto+Serif+Thai:wght@600&display=swap">
+  <link rel="stylesheet" href="../assets/site.css">
+  
+  
+<script>window.TL_STATIC={};</script>
+<script src="../assets/static_shim.js"></script>
+</head>
+<body data-api="/api/">
+  <header class="mast"><div class="wrap">
+    <a class="logo" href="./">Social <b>Insights</b> Hub</a>
+    <nav class="menu">
+      <a class="opt" href="./#stories">เรื่องทั้งหมด</a>
+      <a class="opt" href="thailand">ประเทศไทย</a>
+      <a class="opt here" href="nyc">นิวยอร์ก</a>
+      <a class="opt" href="digital-life">ชีวิตดิจิทัล</a>
+            <span class="drop"><button type="button" aria-expanded="false" aria-controls="about-menu">เกี่ยวกับ<svg viewBox="0 0 12 8" width="11" height="8" aria-hidden="true"><path d="M1 1.5 6 6.5 11 1.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+        <span class="panel" id="about-menu"><a href="about">เกี่ยวกับ Hub</a><a href="veronicapunark">เกี่ยวกับผู้จัดทำ</a></span></span>
+      <span class="lang"><a href="../nyc" class="" lang="en">EN</a><a href="nyc" class="on" lang="th">TH</a></span>
+    </nav>
+  </div></header>
+  
+<main class="wrap">
+  <header class="placehead"><h1>นิวยอร์ก</h1><p class="dek">เรื่องเล่าเกี่ยวกับนิวยอร์ก จากข้อมูลเปิดของหน่วยงานในนิวยอร์ก</p></header>
+  <div class="cards"><article class="card " data-tags="nyc transport">
+  <a class="cover" href="stories/nyc-subway" style="display:block"><img src="../assets/covers/nyc-subway.svg" alt=""></a>
+  
+  <div class="kicker nyc">นิวยอร์ก · การเดินทาง</div>
+  <h3><a href="stories/nyc-subway">อะไรทำให้รถไฟใต้ดินนิวยอร์กล่าช้า?</a></h3>
+  <p>สิ่งที่ผู้โดยสารอยากได้มากที่สุดคือรถไฟที่ตรงเวลา ข้อมูลของ MTA ชี้ว่าความล่าช้าแทบไม่ลดลง และมีสัดส่วนที่มาจากราง ระบบสัญญาณ และขบวนรถของระบบเองมากขึ้น</p>
+  <div class="meta">4 นาที</div>
+</article><article class="card soon" data-tags="nyc safety">
+  <div class="cover"><img src="../assets/covers/nyc-safety.svg" alt=""></div>
+  <div class="kicker nyc">นิวยอร์ก · ความปลอดภัย<span class="badge">เร็วๆ นี้</span></div>
+  <h3>นิวยอร์กปลอดภัยขึ้นจริงไหม ดูทีละย่าน</h3>
+  <p>ข้อมูลเปิดของ NYPD แยกตามย่านและปี</p>
+  
+</article></div>
+  <p class="more">เรื่องอื่นๆ: <a href="thailand">ประเทศไทย</a> · <a href="digital-life">ชีวิตดิจิทัล</a> · <a href="./#stories">เรื่องทั้งหมด</a></p>
+</main>
+
+  <footer class="site"><div class="wrap">
+    <span><b style="color:var(--ink)">Social Insights Hub</b> · เรื่องเล่าจากข้อมูลโดย <a href="veronicapunark">Veronica (Roni) Punark</a> · MS Applied Analytics, Columbia University</span>
+    <span><a href="https://github.com/worakamonpunark/SocialInsightsHub">GitHub</a> · <a href="https://sites.google.com/socialinsightshub.com/socialinsights" target="_blank" rel="noopener">เวอร์ชัน 1 ↗</a></span>
+  </div></footer>
+  <script>
+  /* About menu: opens on hover with a mouse, on tap or Enter otherwise; Esc or a click elsewhere closes it */
+  (() => {
+    const drop = document.querySelector(".drop"), button = drop.querySelector("button");
+    const set = open => { drop.classList.toggle("open", open); button.setAttribute("aria-expanded", open); };
+    drop.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") set(true); });
+    drop.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") set(false); });
+    button.addEventListener("click", e => set(e.pointerType === "mouse" || !drop.classList.contains("open")));
+    document.addEventListener("click", e => { if (!drop.contains(e.target)) set(false); });
+    drop.addEventListener("focusout", e => { if (e.relatedTarget && !drop.contains(e.relatedTarget)) set(false); });
+    document.addEventListener("keydown", e => { if (e.key === "Escape" && drop.classList.contains("open")) { set(false); button.focus(); } });
+  })();
+  </script>
+  <script>
+  /* Email links are written here, not in the HTML, so address-collecting bots don't find them */
+  document.querySelectorAll("a[data-u][data-d]").forEach(a => {
+    const e = a.dataset.u + "@" + a.dataset.d;
+    a.href = "mailto:" + e;
+    if (!a.dataset.keep) a.textContent = e;
+  });
+  </script>
+  
+</body>
+</html>

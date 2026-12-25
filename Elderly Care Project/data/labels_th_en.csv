@@ -1,0 +1,36 @@
+field,th,en
+region,ทั่วประเทศ,Whole Kingdom
+region,กรุงเทพมหานคร,Bangkok
+region,ภาคกลาง,Central (excl. Bangkok)
+region,ภาคกลาง(ไม่รวมกรุงเทพมหานคร),Central (excl. Bangkok)
+region,ภาคเหนือ,North
+region,ภาคตะวันออกเฉียงเหนือ,Northeast
+region,ภาคใต้,South
+household_type,อยู่คนเดียว,Living alone
+household_type,อยู่หลายคน,Living with others
+living_with,ไม่ทราบ,Unknown
+living_with,คู่สมรส,Spouse only
+living_with_part,บุคคลอื่นที่ไม่ใช่ญาติ,non-relatives
+living_with_part,คู่สมรส,spouse
+living_with_part,บุตร,children
+living_with_part,ญาติ,relatives
+living_with_group,spouse_only,Spouse only
+living_with_group,spouse_children,Spouse and children (± others)
+living_with_group,spouse_others,Spouse and relatives/non-relatives
+living_with_group,children,Children without spouse (± others)
+living_with_group,other,Relatives or non-relatives only
+living_with_group,unknown,Unknown
+living_with_group_th,spouse_only,คู่สมรสเท่านั้น
+living_with_group_th,spouse_children,คู่สมรสและบุตร (± อื่นๆ)
+living_with_group_th,spouse_others,คู่สมรสและญาติ/บุคคลอื่น
+living_with_group_th,children,บุตร ไม่มีคู่สมรส (± อื่นๆ)
+living_with_group_th,other,ญาติหรือบุคคลอื่นเท่านั้น
+living_with_group_th,unknown,ไม่ทราบ
+dependency,ติดสังคม,Socially active
+dependency,ติดบ้าน,Homebound
+dependency,ติดเตียง,Bedridden
+dependency,ไม่ทราบ,Unknown
+sex,รวม,Total
+sex,ชาย,Male
+sex,หญิง,Female
+unit,คน,persons

@@ -1,0 +1,17 @@
+{# One place on its own: /thailand, /nyc. A new place in stories.py gets its page and menu link by itself; add its line below. #}
+{% extends "base.html" %}
+{% from "_card.html" import card with context %}
+{% set lines = {
+  "thailand": ("Data stories about Thailand, built on Thai government open data.", "เรื่องเล่าจากข้อมูลเปิดภาครัฐของไทย"),
+  "nyc": ("Data stories about New York City, built on open data from New York agencies.", "เรื่องเล่าเกี่ยวกับนิวยอร์ก จากข้อมูลเปิดของหน่วยงานในนิวยอร์ก"),
+  "digital-life": ("How people behave online, starting with YouTube. More platforms are coming.", "พฤติกรรมของผู้คนบนโลกออนไลน์ เริ่มจาก YouTube และจะมีแพลตฟอร์มอื่นตามมา"),
+} %}
+{% block title %}{{ T(PLACES[place]) }} · Social Insights Hub{% endblock %}
+{% block desc %}{{ T(lines.get(place, UI.home_lead)) }}{% endblock %}
+{% block content %}
+<main class="wrap">
+  <header class="placehead"><h1>{{ T(PLACES[place]) }}</h1><p class="dek">{{ T(lines.get(place, UI.home_lead)) }}</p></header>
+  <div class="cards">{% for s in stories %}{{ card(s) }}{% endfor %}</div>
+  <p class="more">{{ T(('More stories:', 'เรื่องอื่นๆ:')) }} {% for k, v in PLACES.items() if k != place %}<a href="{{ link('place', place=k) }}">{{ T(v) }}</a> · {% endfor %}<a href="{{ link('home') }}#stories">{{ T(('All stories', 'เรื่องทั้งหมด')) }}</a></p>
+</main>
+{% endblock %}

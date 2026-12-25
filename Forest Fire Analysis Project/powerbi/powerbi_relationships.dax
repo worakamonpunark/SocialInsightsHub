@@ -1,0 +1,120 @@
+
+    /* ===========================================
+       PowerBI Relationship Setup (DAX)
+       =========================================== */
+    
+    -- Create relationships in PowerBI Model view:
+    
+    -- 1. Geography Relationship
+    FACT_Wildfire[geo_key] → DIM_Geography[geo_key] (Many-to-One)
+    
+    -- 2. Date Relationships  
+    FACT_Wildfire[report_date_key] → DIM_Date[date_key] (Many-to-One)
+    FACT_Wildfire[response_date_key] → DIM_Date[date_key] (Many-to-One) [Inactive]
+    FACT_Wildfire[completion_date_key] → DIM_Date[date_key] (Many-to-One) [Inactive]
+    
+    -- 3. Cause Relationship
+    FACT_Wildfire[cause_key] → DIM_Cause[cause_key] (Many-to-One)
+    
+    -- 4. Organization Relationship  
+    FACT_Wildfire[org_key] → DIM_Organization[org_key] (Many-to-One)
+    
+    /* ===========================================
+       Updated DAX Measures for Star Schema
+       =========================================== */
+    
+    -- Total Fire Events (updated for star schema)
+    Total_Fire_Events = COUNTROWS(FACT_Wildfire)
+    
+    -- Total Damage Area (updated)
+    Total_Damage_Area = SUM(FACT_Wildfire[total_damage_area])
+    
+    -- Events by Province (using dimension)
+    Events_By_Province = 
+    CALCULATE(
+        COUNTROWS(FACT_Wildfire),
+        ALLEXCEPT(DIM_Geography, DIM_Geography[จังหวัด])
+    )
+    
+    -- Events by Region (using dimension)
+    Events_By_Region = 
+    CALCULATE(
+        COUNTROWS(FACT_Wildfire),
+        ALLEXCEPT(DIM_Geography, DIM_Geography[ภูมิภาค])
+    )
+    
+    -- Monthly Events (using date dimension)
+    Events_By_Month = 
+    CALCULATE(
+        COUNTROWS(FACT_Wildfire),
+        ALLEXCEPT(DIM_Date, DIM_Date[month_name_thai])
+    )
+    
+    -- Seasonal Events (using date dimension)
+    Events_By_Season = 
+    CALCULATE(
+        COUNTROWS(FACT_Wildfire),
+        ALLEXCEPT(DIM_Date, DIM_Date[season])
+    )
+    
+    -- Events by Cause Category (using dimension)
+    Events_By_Cause_Category = 
+    CALCULATE(
+        COUNTROWS(FACT_Wildfire),
+        ALLEXCEPT(DIM_Cause, DIM_Cause[cause_category])
+    )
+    
+    -- Average Response Time
+    Avg_Response_Time = 
+    AVERAGE(FACT_Wildfire[response_duration_hours])
+    
+    -- Fire Severity Distribution
+    Events_By_Severity = 
+    CALCULATE(
+        COUNTROWS(FACT_Wildfire),
+        ALLEXCEPT(FACT_Wildfire, FACT_Wildfire[fire_severity])
+    )
+    
+    -- Forest Type Most Affected
+    Most_Affected_Forest_Area = 
+    VAR BenchaArea = SUM(FACT_Wildfire[bencha_area])
+    VAR TengRangArea = SUM(FACT_Wildfire[teng_rang_area])
+    VAR PineArea = SUM(FACT_Wildfire[pine_area])
+    
+    RETURN
+        SWITCH(
+            TRUE(),
+            BenchaArea >= TengRangArea && BenchaArea >= PineArea, BenchaArea,
+            TengRangArea >= PineArea, TengRangArea,
+            PineArea
+        )
+    
+    -- Risk Score by Province (updated for star schema)
+    Province_Risk_Score = 
+    VAR ProvinceEvents = [Events_By_Province]
+    VAR MaxEvents = 
+        CALCULATE(
+            MAX([Events_By_Province]),
+            ALL(DIM_Geography[จังหวัด])
+        )
+    VAR EventScore = DIVIDE(ProvinceEvents, MaxEvents, 0) * 60
+    
+    VAR ProvinceDamage = 
+        CALCULATE(
+            SUM(FACT_Wildfire[total_damage_area]),
+            ALLEXCEPT(DIM_Geography, DIM_Geography[จังหวัด])
+        )
+    VAR MaxDamage = 
+        CALCULATE(
+            MAX(
+                CALCULATE(
+                    SUM(FACT_Wildfire[total_damage_area]),
+                    ALLEXCEPT(DIM_Geography, DIM_Geography[จังหวัด])
+                )
+            ),
+            ALL(DIM_Geography[จังหวัด])
+        )
+    VAR DamageScore = DIVIDE(ProvinceDamage, MaxDamage, 0) * 40
+    
+    RETURN ROUND(EventScore + DamageScore, 0)
+    

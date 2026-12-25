@@ -1,0 +1,170 @@
+---
+title: "Thailand's Ageing Society: Who Do Older People Live With?"
+subtitle: "สังคมสูงวัยไทย: ผู้สูงอายุอยู่กับใคร · Social Insights Hub"
+description: "How fast Thailand's 60+ population is growing, where it lives, who it lives with, and how many older people need daily care."
+categories: [Thailand, Ageing, Households]
+format:
+  html:
+    code-fold: true
+    toc: true
+execute:
+  warning: false
+jupyter: python3
+---
+
+## Questions · คำถาม
+
+1. How fast is Thailand's 60+ population growing? · ผู้สูงอายุไทยเพิ่มขึ้นเร็วแค่ไหน
+2. Which regions hold the most older people? · ภาคไหนมีผู้สูงอายุมากที่สุด
+3. Are more older people living alone? · ผู้สูงอายุอยู่คนเดียวมากขึ้นไหม
+4. Who do older people live with, and how has that changed? · ผู้สูงอายุอยู่กับใคร และเปลี่ยนไปอย่างไร
+5. How many older people are homebound or bedridden? · ผู้สูงอายุติดบ้านติดเตียงมีเท่าไร
+
+```{python}
+#| label: setup
+from pathlib import Path
+import pandas as pd
+import plotly.express as px
+
+LANG = "en"   # "th" = Thai labels + Buddhist Era years · เปลี่ยนเป็น "th" เพื่อแสดงภาษาไทย
+
+T = {
+    "people":    {"en": "People", "th": "จำนวน (คน)"},
+    "age_band":  {"en": "Age group", "th": "กลุ่มอายุ"},
+    "share":     {"en": "% of people aged 60+", "th": "% ของผู้สูงอายุ"},
+    "alone":     {"en": "% living alone", "th": "% อยู่คนเดียว"},
+    "with":      {"en": "% of older people living with others", "th": "% ของผู้สูงอายุที่อยู่กับผู้อื่น"},
+    "status":    {"en": "Status", "th": "สถานะ"},
+}
+t = lambda k: T[k][LANG]
+YEAR = "year" if LANG == "en" else "year_be"
+col = lambda name: f"{name}_{LANG}"
+
+DATA = Path("../data/processed")
+total = pd.read_csv(DATA / "elderly_total.csv")
+bands = pd.read_csv(DATA / "elderly_by_age_group.csv")
+alone = pd.read_csv(DATA / "elderly_living_alone.csv")
+living = pd.read_csv(DATA / "elderly_living_with.csv")
+dep = pd.read_csv(DATA / "elderly_dependency.csv")
+
+NAT = "Whole Kingdom"
+COLORS = ["#2563eb", "#f97316", "#10b981", "#a855f7", "#64748b", "#0ea5e9"]
+LAYOUT = dict(template="simple_white", font_family="Sarabun, sans-serif",
+              margin=dict(t=40, l=10, r=10, b=10))
+```
+
+## 1. Growth · การเพิ่มขึ้น
+
+```{python}
+#| label: fig-growth
+#| fig-cap: "People aged 60+ by age group, national · ผู้สูงอายุแยกตามกลุ่มอายุ ทั่วประเทศ"
+nat_bands = bands[bands.region_en == NAT]
+fig = px.area(nat_bands, x=YEAR, y="value", color=col("age_band"),
+              labels={"value": t("people"), YEAR: "", col("age_band"): t("age_band")},
+              color_discrete_sequence=COLORS)
+fig.update_layout(**LAYOUT)
+fig.show()
+```
+
+```{python}
+#| label: growth-summary
+nat = total[total.region_en == NAT].set_index(YEAR).value
+first, last = nat.index.min(), nat.index.max()
+years = (total.year.max() - total.year.min())
+cagr = (nat[last] / nat[first]) ** (1 / years) - 1
+print(f"60+ population: {nat[first]/1e6:.2f}M ({first}) → {nat[last]/1e6:.2f}M ({last}) · "
+      f"{nat[last]/nat[first]-1:+.0%} · {cagr:.1%} a year")
+nat_bands.pivot_table(index=col("age_band"), columns=YEAR, values="value").map(lambda v: f"{v/1e6:.2f}M")
+```
+
+## 2. Regions · ภูมิภาค
+
+```{python}
+#| label: fig-region
+#| fig-cap: "Share of all people aged 60+ by region, first vs. latest survey · สัดส่วนผู้สูงอายุแยกตามภาค ปีแรกเทียบปีล่าสุด"
+reg = total[(total.region_en != NAT) & total.year.isin([total.year.min(), total.year.max()])].copy()
+reg["share"] = reg.value / reg.groupby("year").value.transform("sum") * 100
+reg[YEAR] = reg[YEAR].astype(str)
+fig = px.bar(reg, x="share", y=col("region"), color=YEAR, barmode="group", orientation="h",
+             labels={"share": t("share"), col("region"): "", YEAR: ""},
+             color_discrete_sequence=["#94a3b8", "#2563eb"])
+fig.update_layout(**LAYOUT, yaxis={"categoryorder": "total ascending"})
+fig.show()
+```
+
+```{python}
+#| label: region-growth
+g = total[total.region_en != NAT].pivot_table(index=col("region"), columns=YEAR, values="value")
+g["growth_%"] = (g[g.columns[-1]] / g[g.columns[0]] - 1) * 100
+g.sort_values("growth_%", ascending=False).round(0)
+```
+
+## 3. Living alone · การอยู่คนเดียว
+
+```{python}
+#| label: fig-alone
+#| fig-cap: "Share of older people living alone · สัดส่วนผู้สูงอายุที่อยู่คนเดียว"
+a = alone[alone.household_type_en == "Living alone"]
+fig = px.line(a, x=YEAR, y="share_pct", color=col("region"), markers=True,
+              labels={"share_pct": t("alone"), YEAR: "", col("region"): ""},
+              color_discrete_sequence=["#1e293b"] + COLORS)
+fig.update_traces(selector=dict(name=a[a.region_en == NAT][col("region")].iloc[0]),
+                  line=dict(width=4))
+fig.update_layout(**LAYOUT)
+fig.show()
+```
+
+## 4. Who they live with · อยู่กับใคร
+
+Among older people who do not live alone. · เฉพาะผู้สูงอายุที่ไม่ได้อยู่คนเดียว
+
+```{python}
+#| label: fig-living-with
+#| fig-cap: "Who older people live with, national · ผู้สูงอายุอยู่กับใคร ทั่วประเทศ"
+lw = (living[living.region_en == NAT]
+      .groupby([YEAR, col("group")], as_index=False)["share_pct"].sum())
+lw = lw[lw.group_en.ne("Unknown")] if "group_en" in lw else lw[lw.group_th.ne("ไม่ทราบ")]
+fig = px.line(lw, x=YEAR, y="share_pct", color=col("group"), markers=True,
+              labels={"share_pct": t("with"), YEAR: "", col("group"): ""},
+              color_discrete_sequence=COLORS)
+fig.update_layout(**LAYOUT, legend=dict(orientation="h", y=-0.2))
+fig.show()
+```
+
+## 5. Care needs · ภาวะพึ่งพิง
+
+```{python}
+#| label: fig-dependency
+#| fig-cap: "Homebound and bedridden older people by age group · ผู้สูงอายุติดบ้านและติดเตียง แยกตามกลุ่มอายุ"
+d = dep[(dep.sex_en == "Total") & (dep.age_band_en != "All 60+")
+        & dep.dependency_en.isin(["Homebound", "Bedridden"])].copy()
+d[YEAR] = d[YEAR].astype(str)
+fig = px.bar(d, x=col("age_band"), y="value", color=col("dependency"), facet_col=YEAR,
+             barmode="stack",
+             labels={"value": t("people"), col("age_band"): "", col("dependency"): t("status")},
+             category_orders={col("dependency"): sorted(d[col("dependency")].unique(),
+                                                        key=lambda v: v not in ("Bedridden", "ติดเตียง"))},
+             color_discrete_sequence=["#b91c1c", "#fb923c"])
+fig.for_each_annotation(lambda a: a.update(text=a.text.split("=")[-1]))
+fig.update_layout(**LAYOUT)
+fig.show()
+```
+
+```{python}
+#| label: dependency-summary
+s = dep[(dep.sex_en == "Total") & (dep.age_band_en != "All 60+")]
+s.pivot_table(index=col("dependency"), columns=YEAR, values="value", aggfunc="sum").map(lambda v: f"{v:,.0f}")
+```
+
+## Key insights · ข้อค้นพบสำคัญ
+
+See the project README for the written findings in English and Thai.
+ดูข้อค้นพบฉบับเต็มสองภาษาได้ใน README ของโปรเจค
+
+## Limitations · ข้อจำกัด
+
+- NSO survey estimates (weighted counts), not a census. · ตัวเลขจากการสำรวจของ สสช. ไม่ใช่สำมะโน
+- Age bands differ by survey; 2002 is excluded from the age-band chart because it cannot be mapped to 70-79 / 80+. · กลุ่มอายุต่างกันในแต่ละปีสำรวจ ปี 2545 ไม่อยู่ในกราฟกลุ่มอายุ
+- The 80+ count falls between 2021 and 2024, which may reflect survey design rather than a real decline. · จำนวน 80 ปีขึ้นไปลดลงระหว่างปี 2564–2567 อาจเกิดจากวิธีสำรวจ
+- "Central" excludes Bangkok in every year. · ภาคกลางไม่รวมกรุงเทพฯ ทุกปี
+- English labels are my translation (see `data/labels_th_en.csv`). · คำแปลภาษาอังกฤษแปลเอง

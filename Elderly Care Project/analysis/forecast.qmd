@@ -1,0 +1,196 @@
+---
+title: "Forecasting Thailand's 60+ Population"
+subtitle: "พยากรณ์จำนวนผู้สูงอายุไทย · Social Insights Hub"
+description: "Four forecasting models, backtested on held-out survey years, projecting Thailand's population aged 60+ to 2040."
+categories: [Thailand, Ageing, Forecasting]
+format:
+  html:
+    code-fold: true
+    toc: true
+execute:
+  warning: false
+jupyter: python3
+---
+
+## Question · คำถาม
+
+How many people aged 60+ will Thailand have by 2040, and how confident can we be?
+ภายในปี 2040 (พ.ศ. 2583) ไทยจะมีผู้สูงอายุกี่คน และตัวเลขนี้เชื่อถือได้แค่ไหน
+
+## Approach · วิธีการ
+
+The data are survey estimates for a limited number of years, so this analysis uses small, interpretable models rather than complex machine learning, which would overfit.
+ข้อมูลมีจำนวนปีน้อย จึงใช้โมเดลที่เรียบง่ายและอธิบายได้ แทนโมเดล ML ที่ซับซ้อนซึ่งจะ overfit
+
+| Model · โมเดล | Idea · แนวคิด |
+|---|---|
+| Linear trend | Population grows by the same number each year · เพิ่มขึ้นจำนวนคงที่ทุกปี |
+| Log-linear trend | Population grows by the same % each year · เพิ่มขึ้นเป็น % คงที่ทุกปี |
+| Holt (damped) | Exponential smoothing; growth slows gradually · การปรับเรียบแบบเอ็กซ์โปเนนเชียล แนวโน้มค่อยๆ ชะลอ |
+| ARIMA(1,1,0) + drift | Classic time-series model · โมเดลอนุกรมเวลาแบบดั้งเดิม |
+
+Each model is **backtested**: trained on earlier years only, then scored on the most recent survey years it never saw (MAPE = average % error). The model with the lowest backtest error is used for the final forecast.
+ทุกโมเดลผ่านการ **backtest** คือฝึกด้วยข้อมูลปีก่อนๆ แล้ววัดความแม่นกับปีล่าสุดที่โมเดลไม่เคยเห็น (MAPE = ความคลาดเคลื่อนเฉลี่ยเป็น %) แล้วเลือกโมเดลที่แม่นที่สุดไปพยากรณ์
+
+```{python}
+#| label: setup
+from pathlib import Path
+import numpy as np
+import pandas as pd
+import plotly.graph_objects as go
+import statsmodels.api as sm
+from statsmodels.tsa.arima.model import ARIMA
+from statsmodels.tsa.exponential_smoothing.ets import ETSModel
+
+LANG = "en"          # "th" for Thai labels and Buddhist Era years
+HORIZON = 2040       # forecast to this year (CE)
+TEST_YEARS = 2       # number of most recent survey years held out for the backtest
+ALPHA = 0.2          # 80% prediction intervals
+
+T = {
+    "people":   {"en": "People aged 60+", "th": "จำนวนผู้สูงอายุ (คน)"},
+    "actual":   {"en": "Survey estimate", "th": "ข้อมูลจากการสำรวจ"},
+    "interval": {"en": "80% interval", "th": "ช่วงความเชื่อมั่น 80%"},
+    "model":    {"en": "Model", "th": "โมเดล"},
+    "mape":     {"en": "Backtest MAPE (%)", "th": "MAPE ช่วง backtest (%)"},
+}
+t = lambda k: T[k][LANG]
+show_year = (lambda y: y) if LANG == "en" else (lambda y: y + 543)
+
+COLORS = {"Linear": "#64748b", "Log-linear": "#a855f7", "Holt (damped)": "#10b981",
+          "ARIMA(1,1,0)": "#f97316"}
+LAYOUT = dict(template="simple_white", font_family="Sarabun, sans-serif",
+              margin=dict(t=60, l=10, r=10, b=10), hovermode="x unified")
+
+total = pd.read_csv(Path("../data/processed/elderly_total.csv"))
+series = (total[total.region_en == "Whole Kingdom"]
+          .set_index("year")["value"].sort_index().astype(float))
+print(f"{len(series)} survey years: {[show_year(y) for y in series.index]}")
+```
+
+```{python}
+#| label: models
+def to_annual(s: pd.Series) -> pd.Series:
+    """Survey years can be irregular; Holt and ARIMA need one value per year.
+    Fill the gaps by interpolating on the log scale (constant growth between surveys)."""
+    years = range(s.index.min(), s.index.max() + 1)
+    return np.exp(np.log(s).reindex(years).interpolate())
+
+
+def fit_ols(s, future, log=False):
+    y = np.log(s.values) if log else s.values
+    X = sm.add_constant(s.index.values.astype(float))
+    res = sm.OLS(y, X).fit()
+    Xf = sm.add_constant(np.asarray(future, dtype=float), has_constant="add")
+    f = res.get_prediction(Xf).summary_frame(alpha=ALPHA)
+    out = f[["mean", "obs_ci_lower", "obs_ci_upper"]].set_axis(["mean", "lo", "hi"], axis=1)
+    out.index = future
+    return np.exp(out) if log else out
+
+
+def fit_holt(s, future):
+    a = to_annual(s)
+    a.index = pd.period_range(str(a.index.min()), periods=len(a), freq="Y")
+    res = ETSModel(a, error="add", trend="add", damped_trend=True).fit(disp=False)
+    steps = int(max(future) - s.index.max())
+    f = res.get_prediction(start=len(a), end=len(a) + steps - 1).summary_frame(alpha=ALPHA)
+    f.index = range(s.index.max() + 1, max(future) + 1)
+    f = f.rename(columns={"pi_lower": "lo", "pi_upper": "hi"})[["mean", "lo", "hi"]]
+    return f.reindex(future)
+
+
+def fit_arima(s, future):
+    a = np.log(to_annual(s))
+    a.index = pd.period_range(str(a.index.min()), periods=len(a), freq="Y")
+    res = ARIMA(a, order=(1, 1, 0), trend="t").fit()
+    steps = int(max(future) - s.index.max())
+    fc = res.get_forecast(steps)
+    f = pd.concat([fc.predicted_mean, fc.conf_int(alpha=ALPHA)], axis=1)
+    f.columns = ["mean", "lo", "hi"]
+    f.index = range(s.index.max() + 1, max(future) + 1)
+    return np.exp(f).reindex(future)
+
+
+MODELS = {
+    "Linear":        lambda s, f: fit_ols(s, f),
+    "Log-linear":    lambda s, f: fit_ols(s, f, log=True),
+    "Holt (damped)": fit_holt,
+    "ARIMA(1,1,0)":  fit_arima,
+}
+```
+
+## Backtest · ทดสอบความแม่นยำย้อนหลัง
+
+```{python}
+#| label: backtest
+train, test = series.iloc[:-TEST_YEARS], series.iloc[-TEST_YEARS:]
+rows = []
+for name, fit in MODELS.items():
+    pred = fit(train, list(test.index))["mean"]
+    mape = (abs(pred.values - test.values) / test.values).mean() * 100
+    row = {t("model"): name, t("mape"): round(mape, 2)}
+    row.update({str(show_year(y)): f"{p:,.0f} vs {a:,.0f}"
+                for y, p, a in zip(test.index, pred.values, test.values)})
+    rows.append(row)
+
+scores = pd.DataFrame(rows).sort_values(t("mape")).reset_index(drop=True)
+best = scores.loc[0, t("model")]
+print(f"Train: {show_year(train.index.min())}–{show_year(train.index.max())} · "
+      f"Test: {[show_year(y) for y in test.index]} · Best model: {best}")
+scores
+```
+
+## Forecast to 2040 · พยากรณ์ถึงปี 2040
+
+```{python}
+#| label: fig-forecast
+#| fig-cap: "Thai population aged 60+: survey estimates and forecasts · ผู้สูงอายุไทย: ข้อมูลจริงและค่าพยากรณ์"
+future = list(range(series.index.max() + 1, HORIZON + 1))
+forecasts = {name: fit(series, future) for name, fit in MODELS.items()}
+
+fig = go.Figure()
+b = forecasts[best]
+xs = [show_year(y) for y in future]
+fig.add_trace(go.Scatter(x=xs + xs[::-1], y=list(b.hi) + list(b.lo)[::-1],
+                         fill="toself", fillcolor="rgba(16,185,129,0.15)",
+                         line=dict(width=0), name=f"{t('interval')} ({best})",
+                         hoverinfo="skip"))
+for name, f in forecasts.items():
+    fig.add_trace(go.Scatter(x=xs, y=f["mean"], name=name, mode="lines",
+                             line=dict(color=COLORS[name], width=3 if name == best else 1.5,
+                                       dash="solid" if name == best else "dot")))
+fig.add_trace(go.Scatter(x=[show_year(y) for y in series.index], y=series.values,
+                         name=t("actual"), mode="lines+markers",
+                         line=dict(color="#1e293b", width=3)))
+fig.update_layout(**LAYOUT, yaxis_title=t("people"))
+fig.show()
+```
+
+```{python}
+#| label: forecast-table
+milestones = [y for y in (2030, 2035, 2040) if y in future]
+table = pd.DataFrame({
+    name: [f"{f.loc[y, 'mean'] / 1e6:.1f}M" for y in milestones]
+    for name, f in forecasts.items()
+}, index=[show_year(y) for y in milestones])
+b_last = forecasts[best].loc[milestones[-1]]
+print(f"{best}: {b_last['mean'] / 1e6:.1f}M people aged 60+ in {show_year(milestones[-1])} "
+      f"(80% interval {b_last['lo'] / 1e6:.1f}–{b_last['hi'] / 1e6:.1f}M)")
+table
+```
+
+## Key findings · ข้อค้นพบสำคัญ
+
+See the project README for the written findings in English and Thai.
+ดูข้อค้นพบฉบับเต็มสองภาษาได้ใน README ของโปรเจค
+
+## Limitations and next steps · ข้อจำกัดและสิ่งที่จะทำต่อ
+
+- Few survey years, so the backtest uses only the last `TEST_YEARS` points; scores can change as new surveys are added.
+  มีข้อมูลน้อยปี ผล backtest จึงมาจากไม่กี่จุด และอาจเปลี่ยนเมื่อมีข้อมูลปีใหม่
+- Holt and ARIMA need yearly data, so gaps between surveys are filled by log interpolation.
+  ปีที่ไม่มีการสำรวจถูกเติมด้วยการประมาณค่าในช่วง (log interpolation)
+- Trend models ignore *why* the population grows. A cohort-component model (people aged 55–59 today become 60–64 in five years, minus mortality) would be more accurate — planned for v2.
+  โมเดลแนวโน้มไม่ได้ใช้ตรรกะประชากร เวอร์ชันถัดไปจะใช้ cohort-component (คนอายุ 55–59 วันนี้จะเป็น 60–64 ในอีก 5 ปี หักอัตราการตาย)
+- Compare against the official NESDC (สศช.) population projections.
+  เทียบผลกับประมาณการประชากรอย่างเป็นทางการของ สศช.

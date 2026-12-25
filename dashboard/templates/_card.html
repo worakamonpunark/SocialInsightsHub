@@ -1,0 +1,10 @@
+{% macro card(s) -%}
+<article class="card {{ 'soon' if s.status != 'ready' else '' }}" data-tags="{{ s.place }} {{ s.themes|join(' ') }}">
+  {% if s.status == 'ready' %}<a class="cover" href="{{ link('story', key=s.key) }}" style="display:block"><img src="{{ url_for('static', filename='covers/' ~ s.cover) }}" alt=""></a>
+  {% else %}<div class="cover"><img src="{{ url_for('static', filename='covers/' ~ s.cover) }}" alt=""></div>{% endif %}
+  <div class="kicker {{ s.place }}">{{ T(PLACES[s.place]) }} · {{ T(THEMES[s.themes[0]]) }}{% if s.status != 'ready' %}<span class="badge">{{ T(UI.soon) }}</span>{% endif %}</div>
+  <h3>{% if s.status == 'ready' %}<a href="{{ link('story', key=s.key) }}">{{ T(s.title) }}</a>{% else %}{{ T(s.title) }}{% endif %}</h3>
+  <p>{{ T(s.dek) }}</p>
+  {% if s.status == 'ready' %}<div class="meta">{{ minutes(s) }} {{ T(('min read', 'นาที')) }}{% if s.v1 %} · <a href="{{ s.v1 }}" target="_blank" rel="noopener">{{ T(('v1 dashboard', 'แดชบอร์ด v1')) }} ↗</a>{% endif %}</div>{% endif %}
+</article>
+{%- endmacro %}

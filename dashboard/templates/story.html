@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% from "_card.html" import card with context %}
+{% block title %}{{ T(s.title) }} · Social Insights Hub{% endblock %}
+{% block desc %}{{ T(s.dek) }}{% endblock %}
+{% block head %}<script src="/plotly.min.js"></script>{% endblock %}
+{% block content %}
+<div class="hero"><div class="cover"><img src="{{ url_for('static', filename='covers/' ~ s.cover) }}" alt=""></div></div>
+<header class="head">
+  <div class="kicker {{ s.place }}">{{ T(PLACES[s.place]) }} · {% for th in s.themes %}{{ T(THEMES[th]) }}{{ ' · ' if not loop.last }}{% endfor %}{% if s.part %} · {{ T(('Part', 'ตอนที่')) }} {{ s.part[0] }}/{{ s.part[1] }}{% endif %}</div>
+  <h1>{{ T(s.title) }}</h1>
+  <p class="dek">{{ T(s.dek) }}</p>
+  <div class="byline"><span>{{ T(('By', 'โดย')) }} <b>Veronica (Roni) Punark</b></span><span>{{ T(s.date) }}</span><span>{{ minutes(s) }} {{ T(('min read', 'นาที')) }}</span>
+    <a href="{{ GITHUB }}/tree/main/{{ s.code|replace(' ', '%20') }}">{{ T(('Code and data', 'โค้ดและข้อมูล')) }} ↗</a>
+    {% if s.explore %}<a href="{{ s.explore }}" target="_blank" rel="noopener">{{ T(('Explore it yourself in Tableau', 'สำรวจข้อมูลเองใน Tableau')) }} ↗</a>{% endif %}
+    {% if s.v1 %}<a href="{{ s.v1 }}" target="_blank" rel="noopener">{{ T(('v1 dashboard', 'แดชบอร์ด v1')) }} ↗</a>{% endif %}</div>
+  {% if s.team %}<div class="team"><span class="badge">{{ T(('Team project', 'โปรเจคทีม')) }}</span>
+    <p><b>{{ s.team.name }}</b> · {{ s.team.members }}<br>{{ T(s.team.role) }}</p>
+    <p><a href="{{ s.team.site }}" target="_blank" rel="noopener">{{ T(('Full ' ~ s.team.name ~ ' dashboard', 'แดชบอร์ด ' ~ s.team.name ~ ' ฉบับเต็ม')) }} ↗</a> · <a href="{{ s.team.repo }}" target="_blank" rel="noopener">{{ T((s.team.name ~ ' code', 'โค้ด ' ~ s.team.name)) }} ↗</a></p></div>{% endif %}
+</header>
+{% set ns = namespace(open=false) %}
+<article>
+{% for b, data in blocks %}
+  {% if b[0] == 'chart' %}
+    {% set id = b[1].split('/')[1] %}
+    <div class="figure"><div class="frame"><div class="chart" id="{{ id }}" data-chart="{{ b[1] }}" data-params='{{ dict(b[2], lang=lang) | tojson | forceescape }}'></div></div></div>
+  {% elif b[0] == 'kpis' %}<div class="body"><div class="kpis">{% for v, l in data %}<div class="kpi"><b>{{ v }}</b><span>{{ l }}</span></div>{% endfor %}</div></div>
+  {% elif b[0] == 'p' %}<div class="body"><p>{{ data }}</p></div>
+  {% elif b[0] == 'h2' %}<div class="body"><h2>{{ data }}</h2></div>
+  {% elif b[0] == 'note' %}<div class="body"><p class="meta">{{ data }}</p></div>
+  {% elif b[0] == 'select' %}<div class="body"><div class="controls"><label>{{ T(b[1]) }}<select data-charts="{{ b[2] }}" data-param="{{ b[3] }}">{% for v, t in b[4] %}<option value="{{ v }}" {{ 'selected' if v == b[5] }}>{{ T(t) }}</option>{% endfor %}</select></label></div></div>
+  {% elif b[0] == 'chips' %}<div class="body"><div class="controls"><div class="chips">{% for v, t in b[3] %}<button class="chip {{ 'active' if v == b[4] }}" data-charts="{{ b[1] }}" data-param="{{ b[2] }}" data-value="{{ v }}">{{ T(t) }}</button>{% endfor %}</div></div></div>
+  {% elif b[0] == 'table' %}<div class="figure"><div class="frame" style="overflow-x:auto"><table class="t"><thead><tr>{% for c in data.cols %}<th>{{ c }}</th>{% endfor %}</tr></thead><tbody>{% for r in data.rows %}<tr>{% for v in r %}<td>{{ v }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div></div>
+  {% elif b[0] == 'clips' %}<div class="figure"><div class="clips">{% for c in data %}<a class="clip" href="{{ c.url }}" target="_blank" rel="noopener">
+      <span class="tone {{ c.tone }}">{{ c.tone_label }}</span><b>{{ c.title }}</b><small>{{ c.channel }}</small><p>{{ c.what }}</p>
+      {% if c.quote %}<q>{{ c.quote }}</q>{% endif %}<u>{{ T(('Watch on YouTube', 'ดูบน YouTube')) }} ↗</u></a>{% endfor %}</div></div>
+  {% elif b[0] == 'lessons' %}<div class="body"><ol class="lessons">{% for h, t in data.general %}<li><b>{{ h }}</b>{{ t }}</li>{% endfor %}</ol></div>
+  {% elif b[0] == 'tips' %}<div class="figure"><div class="tipcards">{% for c in data.cats %}<section class="tipcard"><h3>{{ c.name }}</h3><p class="feel">{{ c.feel }}</p>
+      <h4 class="love">{{ data.love }}</h4><ul>{% for t in c.love %}<li>{{ t }}</li>{% endfor %}</ul>
+      <h4 class="dislike">{{ data.dislike }}</h4><ul>{% for t in c.dislike %}<li>{{ t }}</li>{% endfor %}</ul>
+      <h4>{{ data.creators }}</h4><ul>{% for t in c.creators %}<li>{{ t }}</li>{% endfor %}</ul>
+      <h4>{{ data.brands }}</h4><ul>{% for t in c.brands %}<li>{{ t }}</li>{% endfor %}</ul><span class="gem">{{ data.label }}</span></section>{% endfor %}</div></div>
+  {% elif b[0] == 'next' and data %}<div class="body"><a class="readnext" href="{{ link('story', key=data.key) }}">
+      <img src="{{ url_for('static', filename='covers/' ~ data.cover) }}" alt="">
+      <span><small>{% if data.part and s.part and data.part[0] > s.part[0] %}{{ T(('Read next', 'อ่านต่อตอนถัดไป')) }} · {{ T(('Part', 'ตอนที่')) }} {{ data.part[0] }}/{{ data.part[1] }}{% else %}{{ T(('That was the last part. Start the series again', 'จบซีรีส์แล้ว กลับไปอ่านตอนแรก')) }}{% endif %}</small>
+      <b>{{ T(data.title) }}</b>{{ T(data.dek) }}<u>{{ T(('Read the story', 'อ่านเรื่องนี้')) }} →</u></span></a></div>
+  {% elif b[0] == 'method' %}<div class="body"><aside class="method"><h3>{{ T(('How this story was made', 'ที่มาของเรื่องนี้')) }}</h3><ul>{% for m in data %}<li>{{ m }}</li>{% endfor %}</ul>
+    <p class="meta">{{ T(('Source:', 'แหล่งข้อมูล:')) }} {{ T(s.source) }}, {{ s.portal or 'data.go.th' }}. {{ T(('Every number in this story is computed from the data when the site is built.', 'ตัวเลขทุกตัวในเรื่องนี้คำนวณจากข้อมูลทุกครั้งที่สร้างเว็บ')) }}</p></aside></div>
+  {% endif %}
+{% endfor %}
+</article>
+<section class="wrap more"><div class="place morehead">{{ T(('More stories', 'เรื่องอื่นๆ')) }}<a href="{{ link('home') }}#stories">{{ T(('Explore all stories', 'ดูเรื่องทั้งหมด')) }} →</a></div><div class="cards">{% for o in more %}{{ card(o) }}{% endfor %}</div>
+  <p class="allbtn"><a href="{{ link('home') }}#stories">{{ T(('Explore all stories', 'ดูเรื่องทั้งหมด')) }} →</a></p></section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='dashboard.js') }}"></script>{% endblock %}

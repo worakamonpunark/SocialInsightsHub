@@ -1,0 +1,24 @@
+
+        # Basic DAX Measures สำหรับเริ่มต้น
+
+        ### Total Elderly Population
+        Total_Elderly = SUM(Main_Data[Population])
+
+        ### Year over Year Growth
+        YoY_Growth = 
+        VAR CurrentYear = [Total_Elderly]
+        VAR PreviousYear = 
+            CALCULATE(
+                [Total_Elderly],
+                Date[Year_AD] = MAX(Date[Year_AD]) - 1
+            )
+        RETURN 
+            DIVIDE(CurrentYear - PreviousYear, PreviousYear) * 100
+
+        ### Female to Male Ratio
+        Female_Male_Ratio = 
+        DIVIDE(
+            CALCULATE([Total_Elderly], Gender[Gender] = "Female"),
+            CALCULATE([Total_Elderly], Gender[Gender] = "Male")
+        )
+        

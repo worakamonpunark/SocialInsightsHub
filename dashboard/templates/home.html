@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% from "_card.html" import card with context %}
+{% block content %}
+<main class="wrap">
+  <section class="feature">
+    <div>
+      <div class="kicker {{ featured.place }}">{{ T(PLACES[featured.place]) }} · {{ T(THEMES[featured.themes[0]]) }}</div>
+      <h1><a href="{{ link('story', key=featured.key) }}">{{ T(featured.title) }}</a></h1>
+      <p class="dek">{{ T(featured.dek) }}</p>
+      <div class="meta">{{ minutes(featured) }} {{ T(('min read', 'นาที')) }} · {{ T(featured.date) }}</div>
+    </div>
+    <a class="cover" href="{{ link('story', key=featured.key) }}"><img src="{{ url_for('static', filename='covers/' ~ featured.cover) }}" alt=""></a>
+  </section>
+  <div class="intro" id="stories">
+    <h2>{{ T(('All stories', 'เรื่องทั้งหมด')) }}</h2>
+    <div class="filters">
+      <button class="on" data-filter="all">{{ T(('All', 'ทั้งหมด')) }}</button>
+      {% for k, v in PLACES.items() %}<button data-filter="{{ k }}">{{ T(v) }}</button>{% endfor %}
+      {% for k in ['society', 'environment', 'transport', 'safety', 'social-media'] %}<button data-filter="{{ k }}">{{ T(THEMES[k]) }}</button>{% endfor %}
+    </div>
+  </div>
+  {% for pk, pv in PLACES.items() %}
+  <section class="place-block" data-place="{{ pk }}">
+    <div class="place" id="{{ pk }}"><a href="{{ link('place', place=pk) }}">{{ T(pv) }} →</a></div>
+    <div class="cards">{% for s in stories if s.place == pk %}{{ card(s) }}{% endfor %}</div>
+  </section>
+  {% endfor %}
+</main>
+{% endblock %}
+{% block scripts %}
+<script>
+document.querySelectorAll(".filters button").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll(".filters button").forEach(x => x.classList.toggle("on", x === b));
+  const f = b.dataset.filter;
+  document.querySelectorAll(".card").forEach(c => c.classList.toggle("hide", f !== "all" && !c.dataset.tags.split(" ").includes(f)));
+  document.querySelectorAll(".place-block").forEach(sec => sec.classList.toggle("hide", !sec.querySelector(".card:not(.hide)")));
+}));
+</script>
+{% endblock %}
