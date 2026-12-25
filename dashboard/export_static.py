@@ -107,6 +107,23 @@ def _clear(folder: Path) -> None:
                 raise SystemExit(f"Could not delete {p}\n{problem}\nClose any program that has it open, pause OneDrive, and run this again.")
 
 
+def _write_sitemap(out: Path, urls: list) -> None:
+    """sitemap.xml and robots.txt, so search engines find every page (and know each page's Thai/English twin)."""
+    from app import SITE_URL
+    def twin(u):                                           # /stories/x <-> /th/stories/x
+        return u[3:] or "/" if u.startswith("/th/") else "/th" + u
+    rows = []
+    for u in urls:
+        en, th = (twin(u), u) if u.startswith("/th/") else (u, twin(u))
+        alt = "".join(f'<xhtml:link rel="alternate" hreflang="{l}" href="{SITE_URL}{v}"/>' for l, v in (("en", en), ("th", th)) if v in urls)
+        rows.append(f"  <url><loc>{SITE_URL}{u}</loc>{alt}</url>")
+    (out / "sitemap.xml").write_text(
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
+        + "\n".join(rows) + "\n</urlset>\n", encoding="utf-8")
+    (out / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {SITE_URL}/sitemap.xml\n", encoding="utf-8")
+
+
 def export_static(out_dir=None, clean: bool = True) -> Path:
     """Write the dashboard as HTML files into out_dir (default site/) and return the folder."""
     import common
@@ -223,6 +240,7 @@ def export_static(out_dir=None, clean: bool = True) -> Path:
         written += 1
 
     (out / ".nojekyll").write_text("", encoding="utf-8")       # GitHub Pages: serve the files as they are
+    _write_sitemap(out, [u for u, f in files.items() if (out / f).exists()])
     (out / "README.txt").write_text(
         "Social Insights Hub, saved as HTML for socialinsightshub.com (GitHub Pages).\n\n"
         "Links leave out .html, which works on the web server. To browse these files by double-clicking, rebuild with\n"

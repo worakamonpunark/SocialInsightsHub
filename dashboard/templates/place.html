@@ -8,6 +8,7 @@
 } %}
 {% block title %}{{ T(PLACES[place]) }} · Social Insights Hub{% endblock %}
 {% block desc %}{{ T(lines.get(place, UI.home_lead)) }}{% endblock %}
+{% block og_image %}place-{{ place }}{% endblock %}
 {% block content %}
 <main class="wrap">
   <header class="placehead"><h1>{{ T(PLACES[place]) }}</h1><p class="dek">{{ T(lines.get(place, UI.home_lead)) }}</p></header>

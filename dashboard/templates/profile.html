@@ -1,14 +1,57 @@
 {# The author page, /veronicapunark. Each text is T((English, Thai)); keep the two in step when editing. #}
 {% extends "base.html" %}
 {% block title %}Veronica (Roni) Punark | Data Analyst{% endblock %}
+{% block og_image %}profile{% endblock %}
 {% block desc %}{{ T(("Veronica (Roni) Punark, also known as Worakamon Punark, is a data analyst in New York working across BI and data governance.", "Veronica (Roni) Punark หรือ วรกมล ภู่นาค นักวิเคราะห์ข้อมูลในนิวยอร์ก ทำงานด้าน BI และ data governance"))|safe }}{% endblock %}
-{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='profile.css', v='3') }}">{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='profile.css', v='3') }}">
+<script type="application/ld+json">{# Tells search engines who this page is about, so a search for any of these names finds it #}
+{
+  "@context": "https://schema.org",
+  "@type": "ProfilePage",
+  "url": "{{ SITE_URL }}{{ page_path }}",
+  "mainEntity": {
+    "@type": "Person",
+    "@id": "{{ SITE_URL }}/veronicapunark#person",
+    "name": "Veronica Punark",
+    "alternateName": ["Veronica (Roni) Punark", "Roni Punark", "Worakamon Punark", "วรกมล ภู่นาค"],
+    "url": "{{ SITE_URL }}/veronicapunark",
+    "image": "{{ SITE_URL }}/assets/og/profile.png",
+    "jobTitle": "Data Analyst",
+    "knowsAbout": ["Data Analytics", "Business Intelligence", "AI & ML", "Data Governance", "Data Ethics"],
+    "alumniOf": [
+      {"@type": "CollegeOrUniversity", "name": "Columbia University"},
+      {"@type": "CollegeOrUniversity", "name": "Thammasat University"}
+    ],
+    "homeLocation": {"@type": "Place", "name": "New York, NY"},
+    "sameAs": [
+      "https://www.linkedin.com/in/veronicapunark",
+      "https://github.com/worakamonpunark",
+      "https://public.tableau.com/app/profile/veronicapunark"
+    ],
+    "subjectOf": [
+      {"@type": "NewsArticle", "headline": "C.P. Group Champions Youth at One Young World", "publisher": {"@type": "Organization", "name": "Bangkok Post"},
+       "url": "https://www.bangkokpost.com/thailand/pr/2847041/c-p-group-champions-youth-at-one-young-world"},
+      {"@type": "NewsArticle", "headline": "C.P. Group and affiliates support youths in One Young World 2024 for the 9th consecutive year", "datePublished": "2024-08-16",
+       "publisher": {"@type": "Organization", "name": "The Nation"}, "url": "https://www.nationthailand.com/pr-news/pr-news/40040630"},
+      {"@type": "NewsArticle", "headline": "ซีพี-บริษัทในเครือฯ เชื่อมั่นในพลังคนรุ่นใหม่ หนุน 20 ตัวแทนองค์กรขึ้นเวที One Young World 2024 ต่อเนื่องปีที่ 9", "inLanguage": "th", "datePublished": "2024-08-14",
+       "publisher": {"@type": "Organization", "name": "ThaiPublica"}, "url": "https://thaipublica.org/2024/08/cp-group-one-young-world-pr-14082024/"},
+      {"@type": "NewsArticle", "headline": "ซีพีเชื่อมั่นในพลังคนรุ่นใหม่ หนุน 20 ตัวแทนองค์กรขึ้นเวที One Young World 2024", "inLanguage": "th",
+       "publisher": {"@type": "Organization", "name": "Matichon"}, "url": "https://www.matichon.co.th/publicize/news_4735623"},
+      {"@type": "Article", "name": "Service Learning project announcement: LeeRice", "dateCreated": "2019",
+       "publisher": {"@type": "Organization", "name": "IBMP, Thammasat Business School"}, "url": "http://www.ibmp.tbs.tu.ac.th/index.php/news/detail/402"},
+      {"@type": "Thesis", "author": {"@id": "{{ SITE_URL }}/veronicapunark#person"}, "inLanguage": "th", "dateCreated": "2020",
+       "sourceOrganization": {"@type": "CollegeOrUniversity", "name": "Thammasat University"},
+       "url": "https://digital.library.tu.ac.th/tu_dc/frontend/Info/item/dc:185691"}
+    ]
+  }
+}
+</script>{% endblock %}
 {% block content %}
 <main>
 <img class="banner" src="{{ url_for('static', filename='covers/banner.svg') }}" alt="{{ T(("Illustration: a Thai long-tail boat sailing from Bangkok’s temples towards New York’s skyline with the Statue of Liberty", "ภาพประกอบ: เรือหางยาวแล่นจากวัดในกรุงเทพฯ ไปยังนิวยอร์กที่มีเทพีเสรีภาพ"))|safe }}">
 <div class="wrap">
 <section class="top"><img class="me" src="{{ url_for('static', filename='covers/roni.svg') }}" alt="{{ T(("Cartoon portrait of Roni in a taupe coat and white scarf by the river in New York", "ภาพการ์ตูนของโรนี่ ใส่โค้ทสีน้ำตาลเทาและผ้าพันคอสีขาว"))|safe }}" width="210" height="210"><div class="who">
-<div class="kicker">Data analytics · BI · AI &amp; ML · Data governance &amp; ethics</div>
+<div class="kicker"><span>Data Analyst&nbsp;·</span> <span>Business Intelligence&nbsp;·</span> <span>AI &amp; ML&nbsp;·</span> <span>Data Governance &amp; Ethics</span></div>
 <h1>Veronica (Roni) Punark</h1>
 <p class="dek">{{ T(("I turn complex data into clear decisions, and care about the governance that makes data worth trusting.", "เปลี่ยนข้อมูลที่ซับซ้อนให้เป็นการตัดสินใจที่ชัดเจน และให้ความสำคัญกับการกำกับดูแลที่ทำให้ข้อมูลน่าเชื่อถือ"))|safe }}</p>
 <p style="margin:0">{{ T(("MS Applied Analytics student at Columbia, previously a data analyst at True Corporation in Bangkok. <b>Looking for a Summer 2027 data internship in the United States.</b>", "กำลังเรียนปริญญาโท Applied Analytics ที่ Columbia University ก่อนหน้านี้เป็น data analyst ที่ทรู คอร์ปอเรชั่น กรุงเทพฯ <b>กำลังมองหา internship ด้านข้อมูลในสหรัฐฯ ช่วงซัมเมอร์ปี 2570</b>"))|safe }}</p>
@@ -41,7 +84,7 @@
 <h3>{{ T(("What drives dividend payouts in Thailand?", "อะไรกำหนดการจ่ายเงินปันผลของบริษัทไทย?"))|safe }}</h3><div class="org">{{ T(("Independent study, MSc, Thammasat University, as Worakamon Punark", "การค้นคว้าอิสระ ปริญญาโท มหาวิทยาลัยธรรมศาสตร์ ในชื่อ วรกมล ภู่นาค"))|safe }}</div>
 <p>{{ T(("Regressions on 200 listed companies in seven industries, 2015–2019. Return on assets was the only factor that stayed in every model, and in consumer products it worked in reverse: more profitable firms paid out less.", "วิเคราะห์การถดถอยจากบริษัทจดทะเบียน 200 แห่งใน 7 กลุ่มอุตสาหกรรม ปี 2558–2562 อัตราผลตอบแทนต่อสินทรัพย์ (ROA) เป็นปัจจัยเดียวที่อยู่ในทุกโมเดล และในกลุ่มสินค้าอุปโภคบริโภคกลับให้ผลตรงข้าม คือบริษัทที่กำไรดีกว่าจ่ายปันผลน้อยกว่า"))|safe }}</p>
 <p><a href="https://digital.library.tu.ac.th/tu_dc/frontend/Info/item/dc:185691">{{ T(("Read the study</a> (in Thai)", "อ่านงานวิจัย</a>"))|safe }}</p></div></div></section>
-<section class="s" id="press"><h2>{{ T(("Awards and press", "รางวัลและข่าว"))|safe }}</h2><div class="job"><div class="meta">{{ T(("Aug 2024", "ส.ค. 2567")) }}</div><div><h3>{{ T(("C.P. Group’s delegates to One Young World 2024", "ตัวแทนเครือซีพีในงาน One Young World 2024"))|safe }}</h3><div class="org">{{ T(("Bangkok Post and The Nation (PR), as Worakamon Punark", "Bangkok Post และ The Nation (ข่าวประชาสัมพันธ์ ภาษาอังกฤษ) ในชื่อ Worakamon Punark"))|safe }}</div><p>{{ T(("On why AI needs clear governance, data privacy, and permission from the people whose creative work it uses.", "ว่าด้วยเหตุผลที่ AI ต้องมีการกำกับดูแลที่ชัดเจน คุ้มครองข้อมูลส่วนบุคคล และได้รับอนุญาตจากเจ้าของผลงานสร้างสรรค์ที่นำไปใช้"))|safe }}</p><p><a href="https://www.bangkokpost.com/thailand/pr/2847041/c-p-group-champions-youth-at-one-young-world">Bangkok Post</a> · <a href="https://www.nationthailand.com/pr-news/pr-news/40040630">The Nation</a></p></div></div>
+<section class="s" id="press"><h2>{{ T(("Awards and press", "รางวัลและข่าว"))|safe }}</h2><div class="job"><div class="meta">{{ T(("Aug 2024", "ส.ค. 2567")) }}</div><div><h3>{{ T(("C.P. Group’s delegates to One Young World 2024", "ตัวแทนเครือซีพีในงาน One Young World 2024"))|safe }}</h3><div class="org">{{ T(("Bangkok Post and The Nation (PR, in English), as Worakamon Punark; ThaiPublica and Matichon (in Thai), as วรกมล ภู่นาค", "Bangkok Post และ The Nation (ข่าวประชาสัมพันธ์ ภาษาอังกฤษ) ในชื่อ Worakamon Punark และ ไทยพับลิก้า กับ มติชน (ภาษาไทย) ในชื่อ วรกมล ภู่นาค"))|safe }}</div><p>{{ T(("On why AI needs clear governance, data privacy, and permission from the people whose creative work it uses.", "ว่าด้วยเหตุผลที่ AI ต้องมีการกำกับดูแลที่ชัดเจน คุ้มครองข้อมูลส่วนบุคคล และได้รับอนุญาตจากเจ้าของผลงานสร้างสรรค์ที่นำไปใช้"))|safe }}</p><p><a href="https://www.bangkokpost.com/thailand/pr/2847041/c-p-group-champions-youth-at-one-young-world">Bangkok Post</a> · <a href="https://www.nationthailand.com/pr-news/pr-news/40040630">The Nation</a> · <a href="https://thaipublica.org/2024/08/cp-group-one-young-world-pr-14082024/" lang="th">{{ T(("ThaiPublica", "ไทยพับลิก้า")) }}</a> · <a href="https://www.matichon.co.th/publicize/news_4735623" lang="th">{{ T(("Matichon", "มติชน")) }}</a></p></div></div>
 <div class="job pic"><div class="meta">{{ T(("Jan 2019 – May 2019", "ม.ค. 2562 – พ.ค. 2562")) }}</div><div><h3>{{ T(("Two first prizes for LeeRice, a community food brand", "รางวัลชนะเลิศ 2 รางวัลจาก LeeRice แบรนด์อาหารของชุมชน"))|safe }}</h3><div class="org">{{ T(("Team leader, Thammasat University, as Worakamon Punark", "หัวหน้าทีม มหาวิทยาลัยธรรมศาสตร์ ในชื่อ วรกมล ภู่นาค"))|safe }}</div><p>{{ T(("Led a team of nine that helped a Bangkok community enterprise turn its watermelon rice crackers into a full brand. We worked on the flavors and their names, packaging design, marketing, sales channels and accounting.", "นำทีม 9 คนช่วยวิสาหกิจชุมชนในกรุงเทพฯ พัฒนาข้าวแตนน้ำแตงโมให้เป็นแบรนด์เต็มตัว ตั้งแต่คิดรสชาติและชื่อรส ออกแบบแพ็กเกจ การตลาด ช่องทางขาย ไปจนถึงการทำบัญชี"))|safe }}</p><p>{{ T(("<b>In one semester, monthly sales grew by over 140% on average</b>, with 27% of revenue coming from new online channels. Shelf life went from about one month to 6–8 months, and PTT later selected LeeRice for sale at its stations across Thailand.", "<b>ภายในหนึ่งเทอม ยอดขายต่อเดือนโตเฉลี่ยกว่า 140%</b> และ 27% ของรายได้มาจากช่องทางออนไลน์ที่เปิดใหม่ อายุสินค้าเพิ่มจากราว 1 เดือนเป็น 6–8 เดือน ต่อมา ปตท. คัดเลือก LeeRice ไปวางขายในสถานีบริการทั่วประเทศ"))|safe }}</p><p>{{ T(("Won first prize in the university’s Service Learning competition, out of 17 projects (Jun 2019), and Best of the Best in food from the Government Savings Bank (Nov 2019).", "ได้รางวัลชนะเลิศการประกวด Service Learning ของมหาวิทยาลัย จาก 17 โปรเจกต์ (มิ.ย. 2562) และรางวัล Best of the Best กลุ่มอาหาร จากธนาคารออมสิน (พ.ย. 2562)"))|safe }}</p><p><a href="https://www.thairath.co.th/news/local/1995301">{{ T(("About LeeRice</a>", "เรื่องราวของ LeeRice</a>"))|safe }} · <a href="http://www.ibmp.tbs.tu.ac.th/index.php/news/detail/402">{{ T(("Service Learning announcement</a> (both in Thai)", "ประกาศผล Service Learning</a>"))|safe }}</p></div><div class="shots"><img src="{{ url_for('static', filename='covers/leerice.svg') }}" alt="{{ T(("Illustration: three clear jars of Thai rice crackers in different flavors, with a slice of watermelon", "ภาพประกอบ: ข้าวแตนสามรสในกระปุกใส กับแตงโมหนึ่งชิ้น"))|safe }}" width="240" height="165"><img src="{{ url_for('static', filename='covers/makers.svg') }}" alt="{{ T(("Illustration: two community members in aprons shaping rice crackers on a tray", "ภาพประกอบ: คนในชุมชนสองคนใส่ผ้ากันเปื้อน กำลังทำข้าวแตนบนถาด"))|safe }}" width="340" height="205"></div></div></section>
 <section class="s end" id="contact"><div class="chat"><div><h2>{{ T(("Say hello", "ทักทายกันได้"))|safe }}</h2><p>{{ T(('My Thai name is Worakamon Punark (<span lang="th" style="white-space:nowrap">วรกมล ภู่นาค</span>). I go by Veronica as a nod to it, though most people just call me Roni.', "ชื่อไทยคือ วรกมล ภู่นาค (Worakamon Punark) ส่วน Veronica เป็นชื่อที่ตั้งให้ล้อกับชื่อไทย แต่คนส่วนใหญ่เรียกว่า โรนี่"))|safe }}</p>
 <p>{{ T(("I’m based in New York and looking for a Summer 2027 data internship. If you’re hiring, or just want to talk about data, AI or governance, I’d love to hear from you.", "ตอนนี้อยู่นิวยอร์ก และกำลังมองหา internship ด้านข้อมูลช่วงซัมเมอร์ปี 2570 ถ้ากำลังเปิดรับ หรือแค่อยากคุยเรื่องข้อมูล AI หรือ governance ทักมาได้เลย"))|safe }}</p>

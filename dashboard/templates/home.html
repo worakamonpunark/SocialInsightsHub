@@ -1,5 +1,15 @@
 {% extends "base.html" %}
 {% from "_card.html" import card with context %}
+{% block head %}<script type="application/ld+json">{# The site and who makes it, for search engines #}
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "Social Insights Hub",
+  "url": "{{ SITE_URL }}/",
+  "inLanguage": ["en", "th"],
+  "author": {"@type": "Person", "@id": "{{ SITE_URL }}/veronicapunark#person", "name": "Veronica Punark", "url": "{{ SITE_URL }}/veronicapunark"}
+}
+</script>{% endblock %}
 {% block content %}
 <main class="wrap">
   <section class="feature">

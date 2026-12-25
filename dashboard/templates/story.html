@@ -2,6 +2,8 @@
 {% from "_card.html" import card with context %}
 {% block title %}{{ T(s.title) }} · Social Insights Hub{% endblock %}
 {% block desc %}{{ T(s.dek) }}{% endblock %}
+{% block og_type %}article{% endblock %}
+{% block og_image %}{{ s.key }}{% endblock %}
 {% block head %}<script src="/plotly.min.js"></script>{% endblock %}
 {% block content %}
 <div class="hero"><div class="cover"><img src="{{ url_for('static', filename='covers/' ~ s.cover) }}" alt=""></div></div>

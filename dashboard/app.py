@@ -29,6 +29,7 @@ from stories import BY_KEY, PLACES, STORIES, THEMES  # noqa: E402
 
 CHART_MODULES = {"ageing": ageing.CHARTS, "wildfire": wildfire.CHARTS, "subway": subway.CHARTS, "youtube": youtube.CHARTS}
 GITHUB = "https://github.com/worakamonpunark/SocialInsightsHub"
+SITE_URL = "https://socialinsightshub.com"   # public address: share cards (og:url, og:image) and sitemap.xml
 
 
 def _load_env(path: Path) -> None:
@@ -77,7 +78,7 @@ def create_app() -> Flask:
         def T(value):
             return tx(value, lang)
 
-        return dict(lang=lang, T=T, UI=UI, link=link, PLACES=PLACES, THEMES=THEMES, GITHUB=GITHUB, GA_ID=GA_ID,
+        return dict(lang=lang, T=T, UI=UI, link=link, PLACES=PLACES, THEMES=THEMES, GITHUB=GITHUB, GA_ID=GA_ID, SITE_URL=SITE_URL, page_path=request.path,
                     en_url=link(base or "home", "en", **args), th_url=link(base or "home", "th", **args),
                     minutes=lambda s: read_minutes(s, lang))
 
