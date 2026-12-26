@@ -53,4 +53,4 @@
 <section class="wrap more"><div class="place morehead">{{ T(('More stories', 'เรื่องอื่นๆ')) }}<a href="{{ link('home') }}#stories">{{ T(('Explore all stories', 'ดูเรื่องทั้งหมด')) }} →</a></div><div class="cards">{% for o in more %}{{ card(o) }}{% endfor %}</div>
   <p class="allbtn"><a href="{{ link('home') }}#stories">{{ T(('Explore all stories', 'ดูเรื่องทั้งหมด')) }} →</a></p></section>
 {% endblock %}
-{% block scripts %}<script src="{{ url_for('static', filename='dashboard.js') }}"></script>{% endblock %}
+{% block scripts %}<script src="{{ asset('dashboard.js') }}"></script>{% endblock %}

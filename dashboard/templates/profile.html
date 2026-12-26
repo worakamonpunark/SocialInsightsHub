@@ -3,7 +3,7 @@
 {% block title %}Veronica (Roni) Punark | Data Analyst{% endblock %}
 {% block og_image %}profile{% endblock %}
 {% block desc %}{{ T(("Veronica (Roni) Punark, also known as Worakamon Punark, is a data analyst in New York working across BI and data governance.", "Veronica (Roni) Punark หรือ วรกมล ภู่นาค นักวิเคราะห์ข้อมูลในนิวยอร์ก ทำงานด้าน BI และ data governance"))|safe }}{% endblock %}
-{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='profile.css', v='3') }}">
+{% block head %}<link rel="stylesheet" href="{{ asset('profile.css') }}">
 <script type="application/ld+json">{# Tells search engines who this page is about, so a search for any of these names finds it #}
 {
   "@context": "https://schema.org",

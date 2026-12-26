@@ -180,7 +180,8 @@ def export_static(out_dir=None, clean: bool = True) -> Path:
                 else:
                     link = posixpath.relpath(target[:-5], base)
                 return f'{attr}="{link}{frag}"'
-            return f'{attr}="{posixpath.relpath(target, base)}{frag}"'
+            query = ("?" + value.split("#")[0].split("?", 1)[1]) if pure in assets and "?" in value.split("#")[0] else ""   # keeps ?v=… so browsers fetch a changed file
+            return f'{attr}="{posixpath.relpath(target, base)}{query}{frag}"'
         return re.sub(r'\b(href|src)="([^"]*)"', fix, html)
 
     def inject(html: str, here: str, store: dict) -> str:

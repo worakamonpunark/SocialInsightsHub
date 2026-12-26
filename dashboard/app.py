@@ -9,6 +9,7 @@ i18n.py (Thai and English labels), templates/ and static/ (the look).
 """
 from __future__ import annotations
 
+import hashlib
 import math
 import os
 import sys
@@ -78,7 +79,11 @@ def create_app() -> Flask:
         def T(value):
             return tx(value, lang)
 
-        return dict(lang=lang, T=T, UI=UI, link=link, PLACES=PLACES, THEMES=THEMES, GITHUB=GITHUB, GA_ID=GA_ID, SITE_URL=SITE_URL, page_path=request.path,
+        def asset(name):   # file link with a version from its content, so browsers fetch the new file after each change
+            data = (Path(app.static_folder) / name).read_bytes()
+            return url_for("static", filename=name, v=hashlib.md5(data).hexdigest()[:8])
+
+        return dict(lang=lang, T=T, UI=UI, link=link, asset=asset, PLACES=PLACES, THEMES=THEMES, GITHUB=GITHUB, GA_ID=GA_ID, SITE_URL=SITE_URL, page_path=request.path,
                     en_url=link(base or "home", "en", **args), th_url=link(base or "home", "th", **args),
                     minutes=lambda s: read_minutes(s, lang))
 
