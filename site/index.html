@@ -59,7 +59,7 @@
     <div class="art"><img src="assets/covers/home-newsstand-wide.svg" alt="A newsstand whose magazines are the stories on this site, with people walking past"></div>
     <div class="kick">Data stories from public data</div>
     <h1>What the numbers say about how people live</h1>
-    <p class="lead">We all have <b class="hl">everyday questions</b> we never quite get answered, like why the subway is late again or what everyone is watching online right now. Social Insights Hub answers them with <b class="hl">public data</b>, in short visual stories about <b class="p-th">Thailand</b>, <b class="p-nyc">New York City</b> and <b class="p-dig">life online</b>, each one built to answer a question from everyday life.</p>
+    <p class="lead">We all have <b class="hl">everyday questions</b> we never quite get answered, like why the subway is late again or what everyone is watching online right now. Social Insights Hub answers them with <b class="hl">public data</b>, in short visual stories about <b class="p-th">Thailand</b>, <b class="p-nyc">New York City</b> and <b class="p-dig">Digital Life</b>, each one built to answer a question from everyday life.</p>
     <div class="go">
       <a class="btn" href="#stories">Explore all stories</a>
     </div>
@@ -111,7 +111,7 @@
     var still=matchMedia("(prefers-reduced-motion: reduce)").matches;
     function show(n){ i=(n+slides.length)%slides.length;
       slides.forEach(function(s,k){s.classList.toggle("on",k===i)}); dots.forEach(function(d,k){d.classList.toggle("on",k===i); d.setAttribute("aria-current",k===i?"true":"false")}); }
-    function start(){ if(!still && !timer) timer=setInterval(function(){show(i+1)},7000); }
+    function start(){ if(!still && !timer) timer=setInterval(function(){show(i+1)},4000); }
     function stop(){ clearInterval(timer); timer=null; }
     box.querySelector(".prev").onclick=function(){stop(); show(i-1)};
     box.querySelector(".next").onclick=function(){stop(); show(i+1)};

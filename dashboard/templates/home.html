@@ -50,7 +50,7 @@
     var still=matchMedia("(prefers-reduced-motion: reduce)").matches;
     function show(n){ i=(n+slides.length)%slides.length;
       slides.forEach(function(s,k){s.classList.toggle("on",k===i)}); dots.forEach(function(d,k){d.classList.toggle("on",k===i); d.setAttribute("aria-current",k===i?"true":"false")}); }
-    function start(){ if(!still && !timer) timer=setInterval(function(){show(i+1)},7000); }
+    function start(){ if(!still && !timer) timer=setInterval(function(){show(i+1)},4000); }
     function stop(){ clearInterval(timer); timer=null; }
     box.querySelector(".prev").onclick=function(){stop(); show(i-1)};
     box.querySelector(".next").onclick=function(){stop(); show(i+1)};
