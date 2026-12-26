@@ -41,8 +41,11 @@ UI = {
     "foot_auto": ("Every number is computed from the project's data each time the site is built; chart titles are written from the numbers, not by hand.",
                   "ตัวเลขทุกตัวคำนวณจากข้อมูลของโปรเจคทุกครั้งที่สร้างเว็บ และหัวข้อกราฟเขียนจากตัวเลขอัตโนมัติ ไม่ได้พิมพ์เอง"),
     "home_sub": ("คลังโปรเจควิเคราะห์ข้อมูลเกี่ยวกับความเปลี่ยนแปลงของสังคมไทย", "Data projects on how Thai society is changing"),
-    "home_lead": ("Small, self-contained data projects on how Thai society is changing, built on public government data. Each project answers one question; pick one to open it.",
-                  "โปรเจควิเคราะห์ข้อมูลขนาดเล็กเกี่ยวกับความเปลี่ยนแปลงของสังคมไทย จากข้อมูลเปิดภาครัฐ แต่ละโปรเจคตอบคำถามหนึ่งข้อ เลือกโปรเจคเพื่อเปิดดู"),
+    "home_lead": ("Short, visual stories about Thailand, New York City and life online. Each one is built on open data and answers one question.",
+                  "เรื่องสั้น ๆ พร้อมภาพ เกี่ยวกับประเทศไทย นิวยอร์ก และชีวิตออนไลน์ แต่ละเรื่องสร้างจากข้อมูลเปิดและตอบคำถามหนึ่งข้อ"),
+    # Home cover paragraph. Contains HTML (coloured key words); the template prints it with |safe.
+    "home_about": ('We all have <b class="hl">everyday questions</b> we never quite get answered, like why the subway is late again or what everyone is watching online right now. Social Insights Hub answers them with <b class="hl">public data</b>, in short visual stories about <b class="p-th">Thailand</b>, <b class="p-nyc">New York City</b> and <b class="p-dig">life online</b>, each one built to answer a question from everyday life.',
+                   'เราทุกคนมี<b class="hl">คำถามในชีวิตประจำวัน</b>ที่ไม่เคยได้คำตอบชัด ๆ เช่น ทำไมรถไฟใต้ดินมาช้าอีกแล้ว หรือช่วงนี้คนดูอะไรกันบนโลกออนไลน์ Social Insights Hub ตอบคำถามเหล่านั้นด้วย<b class="hl">ข้อมูลสาธารณะ</b> ผ่านเรื่องสั้น ๆ พร้อมภาพ เกี่ยวกับ<b class="p-th">ประเทศไทย</b> <b class="p-nyc">นิวยอร์ก</b> และ<b class="p-dig">ชีวิตออนไลน์</b> แต่ละเรื่องสร้างขึ้นเพื่อตอบคำถามหนึ่งข้อจากชีวิตจริง'),
     "home_v1": ("Version 2 (2026). The first version, Power BI dashboards on Google Sites, is kept for reference:",
                 "เวอร์ชัน 2 (2569) เวอร์ชันแรกซึ่งเป็นแดชบอร์ด Power BI บน Google Sites ยังเปิดดูได้ที่"),
 }

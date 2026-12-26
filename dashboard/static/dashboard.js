@@ -44,6 +44,23 @@
     if (L.xaxis && Array.isArray(L.xaxis.tickvals) && L.xaxis.tickvals.length > 4) {   // fewer ticks so labels do not collide
       L.xaxis = Object.assign({}, L.xaxis, {tickvals: L.xaxis.tickvals.filter((v, i) => i % 2 === 0)});
     }
+    // Axis titles: wrap long ones so they are not cut off at the screen edge
+    ["xaxis", "yaxis"].forEach(ax => {
+      const A = L[ax]; if (!A || !A.title) return;
+      const T = typeof A.title === "string" ? {text: A.title} : Object.assign({}, A.title);
+      if (!T.text) return;
+      const horiz = (fig.data || []).some(d => d.orientation === "h");      // long bar labels leave a narrow plot under the title
+      const lines = wrap(T.text.replace(/<br>/g, " "), ax === "xaxis" ? (horiz ? 16 : Math.max(22, Math.floor(px / 14))) : 34);
+      if (lines.length > 1) {
+        T.text = lines.join("<br>");
+        if (ax === "xaxis") { L.margin.b = (L.margin.b || 60) + 15 * (lines.length - 1); L.height = (L.height || 400) + 15 * (lines.length - 1); }
+      }
+      L[ax] = Object.assign({}, A, {title: T, automargin: true});
+    });
+    // Value labels of negative bars sit left of the bar: leave room so they do not touch the axis labels
+    (fig.data || []).forEach(t => {
+      if (t.type === "bar" && t.orientation === "h" && t.text && Array.isArray(t.x) && t.x.some(v => v < 0)) { t.cliponaxis = false; t.textposition = "inside"; t.insidetextanchor = "start"; }
+    });
     L.uniformtext = {minsize: 9, mode: "show"};          // keep value labels on narrow bars
     (fig.data || []).forEach(t => { if (t.type === "bar" && t.text) t.textfont = Object.assign({}, t.textfont, {size: 11}); });
     const t = L.title && L.title.text;

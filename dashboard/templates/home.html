@@ -13,15 +13,53 @@
 </script>{% endblock %}
 {% block content %}
 <main class="wrap">
-  <section class="feature">
-    <div>
-      <div class="kicker {{ featured.place }}">{{ T(PLACES[featured.place]) }} · {{ T(THEMES[featured.themes[0]]) }}</div>
-      <h1><a href="{{ link('story', key=featured.key) }}">{{ T(featured.title) }}</a></h1>
-      <p class="dek">{{ T(featured.dek) }}</p>
-      <div class="meta">{{ minutes(featured) }} {{ T(('min read', 'นาที')) }} · {{ T(featured.date) }}</div>
+  {# Cover band: what the Hub is, and a way into all the stories #}
+  <section class="hubhero">
+    <div class="art"><img src="{{ url_for('static', filename='covers/home-newsstand-wide.svg') }}" alt="{{ T(('A newsstand whose magazines are the stories on this site, with people walking past', 'แผงหนังสือที่นิตยสารแต่ละเล่มคือเรื่องในเว็บนี้ มีผู้คนเดินผ่าน')) }}"></div>
+    <div class="kick">{{ T(('Data stories from public data', 'เรื่องเล่าจากข้อมูลสาธารณะ')) }}</div>
+    <h1>{{ T(('What the numbers say about how people live', 'ตัวเลขบอกอะไรเกี่ยวกับชีวิตผู้คน')) }}</h1>
+    <p class="lead">{{ T(UI.home_about)|safe }}</p>
+    <div class="go">
+      <a class="btn" href="#stories">{{ T(('Explore all stories', 'ดูเรื่องทั้งหมด')) }}</a>
     </div>
-    <a class="cover" href="{{ link('story', key=featured.key) }}"><img src="{{ url_for('static', filename='covers/' ~ featured.cover) }}" alt=""></a>
   </section>
+
+  {# Highlights: the featured story plus the first story of each other section, one at a time #}
+  {% set hl = [featured] %}
+  {% for pk in PLACES %}{% if pk != featured.place %}{% set first = stories|selectattr('place', 'equalto', pk)|selectattr('status', 'equalto', 'ready')|first %}{% if first %}{% set _ = hl.append(first) %}{% endif %}{% endif %}{% endfor %}
+  <section class="highlights" aria-roledescription="carousel" aria-label="{{ T(('Highlights', 'เรื่องเด่น')) }}">
+    <div class="hlhead"><span>{{ T(('Highlights', 'เรื่องเด่น')) }}</span>
+      <div class="hlnav"><button type="button" class="prev" aria-label="{{ T(('Previous story', 'เรื่องก่อนหน้า')) }}">&#8249;</button>{% for s in hl %}<button type="button" class="dot{{ ' on' if loop.first }}" aria-label="{{ T(s.title) }}"></button>{% endfor %}<button type="button" class="next" aria-label="{{ T(('Next story', 'เรื่องถัดไป')) }}">&#8250;</button></div>
+    </div>
+    {% for s in hl %}
+    <div class="feature slide{{ ' on' if loop.first }}" aria-roledescription="slide" aria-label="{{ loop.index }} / {{ hl|length }}">
+      <div>
+        <div class="kicker {{ s.place }}">{{ T(PLACES[s.place]) }} · {{ T(THEMES[s.themes[0]]) }}</div>
+        <h2 class="fh"><a href="{{ link('story', key=s.key) }}">{{ T(s.title) }}</a></h2>
+        <p class="dek">{{ T(s.dek) }}</p>
+        <div class="meta">{{ minutes(s) }} {{ T(('min read', 'นาที')) }} · {{ T(s.date) }}</div>
+      </div>
+      <a class="cover" href="{{ link('story', key=s.key) }}" tabindex="-1"><img src="{{ url_for('static', filename='covers/' ~ s.cover) }}" alt=""></a>
+    </div>
+    {% endfor %}
+  </section>
+  <script>
+  (function(){
+    var box=document.querySelector(".highlights"); if(!box) return;
+    var slides=box.querySelectorAll(".slide"), dots=box.querySelectorAll(".dot"), i=0, timer=null;
+    var still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+    function show(n){ i=(n+slides.length)%slides.length;
+      slides.forEach(function(s,k){s.classList.toggle("on",k===i)}); dots.forEach(function(d,k){d.classList.toggle("on",k===i); d.setAttribute("aria-current",k===i?"true":"false")}); }
+    function start(){ if(!still && !timer) timer=setInterval(function(){show(i+1)},7000); }
+    function stop(){ clearInterval(timer); timer=null; }
+    box.querySelector(".prev").onclick=function(){stop(); show(i-1)};
+    box.querySelector(".next").onclick=function(){stop(); show(i+1)};
+    dots.forEach(function(d,k){d.onclick=function(){stop(); show(k)}});
+    box.addEventListener("mouseenter",stop); box.addEventListener("mouseleave",start);
+    box.addEventListener("focusin",stop);
+    show(0); start();
+  })();
+  </script>
   <div class="intro" id="stories">
     <h2>{{ T(('All stories', 'เรื่องทั้งหมด')) }}</h2>
     <div class="filters">
@@ -34,6 +72,8 @@
   <section class="place-block" data-place="{{ pk }}">
     <div class="place" id="{{ pk }}"><a href="{{ link('place', place=pk) }}">{{ T(pv) }} →</a></div>
     <div class="cards">{% for s in stories if s.place == pk %}{{ card(s) }}{% endfor %}</div>
+    {# Phones show the first 3 stories of each section; this link leads to the rest #}
+    {% set n = stories|selectattr('place', 'equalto', pk)|list|length %}{% if n > 3 %}<a class="more-mobile" href="{{ link('place', place=pk) }}">{{ T(('See all', 'ดูทั้งหมด')) }} {{ n }} {{ T(('stories in', 'เรื่องใน')) }} {{ T(pv) }} →</a>{% endif %}
   </section>
   {% endfor %}
 </main>
@@ -45,6 +85,7 @@ document.querySelectorAll(".filters button").forEach(b => b.addEventListener("cl
   const f = b.dataset.filter;
   document.querySelectorAll(".card").forEach(c => c.classList.toggle("hide", f !== "all" && !c.dataset.tags.split(" ").includes(f)));
   document.querySelectorAll(".place-block").forEach(sec => sec.classList.toggle("hide", !sec.querySelector(".card:not(.hide)")));
+  document.querySelector("main").classList.toggle("filtered", f !== "all");   // a filter shows every match, also on phones
 }));
 </script>
 {% endblock %}
