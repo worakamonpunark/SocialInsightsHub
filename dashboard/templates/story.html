@@ -6,7 +6,8 @@
 {% block og_image %}{{ s.key }}{% endblock %}
 {% block head %}<script src="/plotly.min.js"></script>{% endblock %}
 {% block content %}
-<div class="hero hero-story hs-{{ s.key }}"><div class="cover"><img src="{{ url_for('static', filename='covers/' ~ s.cover) }}" alt=""></div></div>
+{% set wide = 'covers/' ~ s.cover.replace('.svg', '-wide.svg') %}
+<div class="hero hero-story{% if has_static(wide) %} has-wide{% endif %}"><div class="cover"><picture>{% if has_static(wide) %}<source media="(min-width: 601px)" srcset="{{ url_for('static', filename=wide) }}">{% endif %}<img src="{{ url_for('static', filename='covers/' ~ s.cover) }}" alt=""></picture></div></div>
 <header class="head">
   <div class="kicker {{ s.place }}">{{ T(PLACES[s.place]) }} · {% for th in s.themes %}{{ T(THEMES[th]) }}{{ ' · ' if not loop.last }}{% endfor %}{% if s.part %} · {{ T(('Part', 'ตอนที่')) }} {{ s.part[0] }}/{{ s.part[1] }}{% endif %}</div>
   <h1>{{ T(s.title) }}</h1>

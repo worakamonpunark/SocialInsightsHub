@@ -83,7 +83,7 @@ def create_app() -> Flask:
             data = (Path(app.static_folder) / name).read_bytes()
             return url_for("static", filename=name, v=hashlib.md5(data).hexdigest()[:8])
 
-        return dict(lang=lang, T=T, UI=UI, link=link, asset=asset, PLACES=PLACES, THEMES=THEMES, GITHUB=GITHUB, GA_ID=GA_ID, SITE_URL=SITE_URL, page_path=request.path,
+        return dict(lang=lang, T=T, UI=UI, link=link, asset=asset, has_static=lambda name: (Path(app.static_folder) / name).exists(), PLACES=PLACES, THEMES=THEMES, GITHUB=GITHUB, GA_ID=GA_ID, SITE_URL=SITE_URL, page_path=request.path,
                     en_url=link(base or "home", "en", **args), th_url=link(base or "home", "th", **args),
                     minutes=lambda s: read_minutes(s, lang))
 
