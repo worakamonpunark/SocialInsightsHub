@@ -17,7 +17,7 @@
   <section class="hubhero">
     <div class="art"><img src="{{ url_for('static', filename='covers/home-newsstand-wide.svg') }}" alt="{{ T(('A newsstand whose magazines are the stories on this site, with people walking past', 'แผงหนังสือที่นิตยสารแต่ละเล่มคือเรื่องในเว็บนี้ มีผู้คนเดินผ่าน')) }}"></div>
     <div class="kick">{{ T(('Data stories from public data', 'เรื่องเล่าจากข้อมูลสาธารณะ')) }}</div>
-    <h1>{{ T(('What the numbers say about how people live', 'ตัวเลขบอกอะไรเกี่ยวกับชีวิตผู้คน')) }}</h1>
+    <h1>{{ T(('What the <span class="hl">numbers</span> say about how people live', '<span class="hl">ตัวเลข</span>บอกอะไรเกี่ยวกับชีวิตผู้คน'))|safe }}</h1>
     <p class="lead">{{ T(UI.home_about)|safe }}</p>
     <div class="go">
       <a class="btn" href="#stories">{{ T(('Explore all stories', 'ดูเรื่องทั้งหมด')) }}</a>
